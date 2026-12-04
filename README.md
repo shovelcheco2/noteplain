@@ -1,5 +1,9 @@
 # NotePlain
 
+[![Versão](https://img.shields.io/github/v/release/shovelcheco2/noteplain?label=vers%C3%A3o)](https://github.com/shovelcheco2/noteplain/releases/latest)
+[![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%7C%20Windows-informational)](#instalação)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
+
 Editor de notas em texto puro. Cada nota é um arquivo `.txt` numa pasta
 comum, salvo automaticamente enquanto você digita.
 
@@ -79,7 +83,7 @@ funciona em ambos.
 
 | Atalho               | Ação                     |
 | -------------------- | ------------------------ |
-| `Ctrl+N` / `Ctrl+W`  | Nova nota                |
+| `Ctrl+N`             | Nova nota                |
 | `Ctrl+O`             | Abrir arquivo            |
 | `Ctrl+P`             | Lista de notas           |
 | `Ctrl+S`             | Salvar                   |
@@ -89,11 +93,12 @@ funciona em ambos.
 | `Ctrl+0`             | Fonte padrão             |
 | `Ctrl+roda do mouse` | Tamanho da fonte         |
 | `Ctrl+,`             | Configurações            |
-| `Ctrl+Q`             | Sair                     |
+| `Ctrl+W` / `Ctrl+Q`  | Fechar                   |
 
 ## Desenvolvimento
 
-[Tauri 2](https://tauri.app/), React e TypeScript.
+[Tauri 2](https://tauri.app/), React e TypeScript. Desenvolvido com auxílio de
+ferramentas de IA.
 
 ```bash
 npm install

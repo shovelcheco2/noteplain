@@ -88,10 +88,7 @@ function App() {
       } else if (key === ",") {
         e.preventDefault();
         setSettingsOpen((v) => !v);
-      } else if (key === "w") {
-        e.preventDefault();
-        void newNote();
-      } else if (key === "q") {
+      } else if (key === "w" || key === "q") {
         e.preventDefault();
         void getCurrentWindow().close();
       }
