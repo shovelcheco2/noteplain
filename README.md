@@ -1,58 +1,49 @@
 # NotePlain
 
-Editor de texto puro, minimalista e rápido. Cada nota é um arquivo `.txt`
-numa pasta comum: sem banco de dados, sem formato proprietário, sem conta,
-sem nuvem. Dá para abrir, sincronizar e fazer backup das notas com qualquer
-ferramenta.
+Editor de notas em texto puro. Cada nota é um arquivo `.txt` numa pasta
+comum, salvo automaticamente enquanto você digita.
 
-![Editor do NotePlain com uma nota aberta no tema escuro](docs/editor.png)
+![NotePlain no tema escuro](docs/editor.png)
 
-## Recursos
-
-- **Salvamento automático** meio segundo depois da última alteração, e também ao fechar a janela.
-- **O título é o nome do arquivo.** Mudou o título, o arquivo é renomeado. Nomes repetidos ganham um número.
-- **Lista de notas** (`Ctrl+P`) com busca instantânea por título e conteúdo.
-- **Localizar e substituir** (`Ctrl+F`, `Ctrl+H`) com as ocorrências destacadas no texto.
-- Tema claro e escuro, fonte, tamanho e largura do texto ajustáveis.
-- Contagem de palavras, caracteres e tempo de leitura.
-- Alinhamento à esquerda, justificado ou à direita.
-- Linux e Windows, com a mesma pasta de notas funcionando nos dois.
+- O título da nota é o nome do arquivo
+- Lista de notas com busca por título e conteúdo
+- Localizar e substituir
+- Tema claro e escuro, fonte e largura do texto ajustáveis
+- Contagem de palavras e tempo de leitura
+- Linux e Windows
 
 | Lista de notas | Localizar e substituir | Tema claro |
 | --- | --- | --- |
-| ![Lista de notas com busca](docs/list.png) | ![Barra de localizar e substituir](docs/find.png) | ![Tema claro](docs/light.png) |
+| ![Lista de notas](docs/list.png) | ![Localizar e substituir](docs/find.png) | ![Tema claro](docs/light.png) |
 
 ## Instalação
 
-### Linux, em um comando
+### Linux
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/shovelcheco2/noteplain/main/scripts/install.sh | bash
 ```
 
-O script baixa a versão mais recente e usa o formato certo para o seu sistema:
-`.deb` no Ubuntu e Debian, `.rpm` no Fedora, AppImage nas outras distribuições.
-Ele pede a senha de administrador só para instalar `.deb` e `.rpm`.
+Baixa a versão mais recente e instala o `.deb` (Ubuntu, Debian), o `.rpm`
+(Fedora) ou o AppImage (outras distros, em `~/.local/bin`).
 
-### Pelo release
+### Release
 
-Baixe o arquivo do seu sistema em
-[Releases](https://github.com/shovelcheco2/noteplain/releases/latest):
+Em [Releases](https://github.com/shovelcheco2/noteplain/releases/latest):
 
-| Sistema                  | Arquivo                       | Como instalar |
-| ------------------------ | ----------------------------- | ------------- |
-| Ubuntu, Debian, Mint     | `NotePlain_<versão>_amd64.deb` | `sudo apt install ./NotePlain_<versão>_amd64.deb` |
-| Fedora, openSUSE         | `NotePlain-<versão>-1.x86_64.rpm` | `sudo dnf install ./NotePlain-<versão>-1.x86_64.rpm` |
-| Qualquer Linux           | `NotePlain_<versão>_amd64.AppImage` | `chmod +x NotePlain_*.AppImage` e abrir |
-| Windows 10 e 11          | `NotePlain_<versão>_x64-setup.exe` | Abrir e seguir o instalador |
+| Sistema               | Arquivo                             | Instalar |
+| --------------------- | ----------------------------------- | -------- |
+| Ubuntu, Debian, Mint  | `NotePlain_<versão>_amd64.deb`       | `sudo apt install ./NotePlain_<versão>_amd64.deb` |
+| Fedora, openSUSE      | `NotePlain-<versão>-1.x86_64.rpm`    | `sudo dnf install ./NotePlain-<versão>-1.x86_64.rpm` |
+| Outras distros        | `NotePlain_<versão>_amd64.AppImage`  | `chmod +x` e executar |
+| Windows 10 / 11       | `NotePlain_<versão>_x64-setup.exe`   | Executar |
 
-No Windows, o SmartScreen pode avisar que o instalador não é assinado. Clique
-em **Mais informações** e depois em **Executar assim mesmo**.
+O instalador do Windows não é assinado. Se o SmartScreen avisar, clique em
+**Mais informações** › **Executar assim mesmo**.
 
-### Pelo código-fonte
+### Código-fonte
 
-No Ubuntu 22.04 ou mais novo, um script instala as dependências (incluindo
-Rust e Node.js, se faltarem) e gera os pacotes:
+Ubuntu 22.04 ou mais novo (o script instala as dependências, Rust e Node.js):
 
 ```bash
 git clone https://github.com/shovelcheco2/noteplain.git
@@ -61,67 +52,57 @@ bash scripts/setup-ubuntu.sh
 sudo apt install ./src-tauri/target/release/bundle/deb/*.deb
 ```
 
-Em outros sistemas, instale os
-[pré-requisitos do Tauri](https://tauri.app/start/prerequisites/) e rode:
-
-```bash
-npm install
-npm run tauri build
-```
-
-Os pacotes ficam em `src-tauri/target/release/bundle/`.
+Outros sistemas: instale os
+[pré-requisitos do Tauri](https://tauri.app/start/prerequisites/) e rode
+`npm install` e `npm run tauri build`. Os pacotes saem em
+`src-tauri/target/release/bundle/`.
 
 ### Desinstalar
 
-| Instalado por | Comando |
-| ------------- | ------- |
-| `.deb`        | `sudo apt remove note-plain` |
-| `.rpm`        | `sudo dnf remove note-plain` |
-| AppImage pelo script | `rm ~/.local/bin/noteplain ~/.local/share/applications/noteplain.desktop` |
-| Windows       | Configurações › Aplicativos › NotePlain › Desinstalar |
+- `.deb`: `sudo apt remove note-plain`
+- `.rpm`: `sudo dnf remove note-plain`
+- AppImage: `rm ~/.local/bin/noteplain ~/.local/share/applications/noteplain.desktop`
+- Windows: Configurações › Aplicativos › NotePlain
 
-As notas não são apagadas em nenhum dos casos.
+As notas não são apagadas.
 
-## Onde ficam as notas
+## Notas
 
-| Sistema | Pasta padrão       |
-| ------- | ------------------ |
-| Linux   | `~/Notes`          |
-| Windows | `Documentos\Notes` |
+Ficam em `~/Notes` no Linux e em `Documentos\Notes` no Windows. A pasta muda
+em Configurações (`Ctrl+,`) e pode ser uma pasta sincronizada.
 
-Dá para trocar a pasta em Configurações (`Ctrl+,`), inclusive para uma pasta
-sincronizada (Syncthing, Dropbox, Nextcloud). Os nomes de arquivo seguem as
-regras do Windows nos dois sistemas, então a mesma pasta funciona em ambos.
+O nome do arquivo acompanha o título; se já existir um igual, ganha um número.
+Os nomes seguem as regras do Windows nos dois sistemas, então a mesma pasta
+funciona em ambos.
 
 ## Atalhos
 
-| Atalho               | Ação                        |
-| -------------------- | --------------------------- |
-| `Ctrl+N` / `Ctrl+W`  | Nova nota                   |
-| `Ctrl+O`             | Abrir arquivo               |
-| `Ctrl+P`             | Lista de notas              |
-| `Ctrl+S`             | Salvar agora                |
-| `Ctrl+F`             | Localizar                   |
-| `Ctrl+H`             | Localizar e substituir      |
-| `Ctrl+=` / `Ctrl+-`  | Aumentar / diminuir a fonte |
-| `Ctrl+0`             | Tamanho de fonte padrão     |
-| `Ctrl+roda do mouse` | Ajustar a fonte             |
-| `Ctrl+,`             | Configurações               |
-| `Ctrl+Q`             | Sair                        |
+| Atalho               | Ação                     |
+| -------------------- | ------------------------ |
+| `Ctrl+N` / `Ctrl+W`  | Nova nota                |
+| `Ctrl+O`             | Abrir arquivo            |
+| `Ctrl+P`             | Lista de notas           |
+| `Ctrl+S`             | Salvar                   |
+| `Ctrl+F`             | Localizar                |
+| `Ctrl+H`             | Substituir               |
+| `Ctrl+=` / `Ctrl+-`  | Fonte maior / menor      |
+| `Ctrl+0`             | Fonte padrão             |
+| `Ctrl+roda do mouse` | Tamanho da fonte         |
+| `Ctrl+,`             | Configurações            |
+| `Ctrl+Q`             | Sair                     |
 
 ## Desenvolvimento
 
-Feito com [Tauri 2](https://tauri.app/), React e TypeScript.
+[Tauri 2](https://tauri.app/), React e TypeScript.
 
 ```bash
 npm install
 npm run tauri dev
 ```
 
-Para publicar uma versão, atualize o número em `package.json`,
-`src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json` e crie uma tag `v*`
-(por exemplo, `v0.2.0`). O GitHub Actions compila para Linux e Windows e
-cria um rascunho de release com os pacotes.
+Para lançar uma versão, atualize o número em `package.json`,
+`src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json` e envie uma tag `v*`.
+O GitHub Actions gera os pacotes e cria um rascunho de release.
 
 ## Licença
 
