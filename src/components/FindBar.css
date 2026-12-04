@@ -1,0 +1,75 @@
+.findbar {
+  position: absolute;
+  top: 8px;
+  right: 28px;
+  z-index: 5;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: findbar-fade 120ms ease;
+}
+
+@keyframes findbar-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.findbar-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.findbar-input {
+  width: 160px;
+  padding: 5px 8px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--fg);
+  caret-color: var(--fg);
+  user-select: text;
+}
+
+.findbar-input::placeholder {
+  color: var(--fg-muted);
+  opacity: 0.5;
+}
+
+.findbar-count {
+  font-size: 10px;
+  color: var(--fg-muted);
+  min-width: 32px;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.findbar-button {
+  background: transparent;
+  border: none;
+  color: var(--fg-muted);
+  padding: 5px 6px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  cursor: default;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.findbar-button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.findbar-text {
+  font-family: inherit;
+  font-size: 10px;
+}

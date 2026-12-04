@@ -1,0 +1,22 @@
+[package]
+name = "noteplain"
+version = "0.1.0"
+description = "Editor de texto puro, minimalista e rápido"
+authors = ["shovelcheco2"]
+license = "MIT"
+repository = "https://github.com/shovelcheco2/noteplain"
+edition = "2021"
+
+[lib]
+name = "noteplain_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+

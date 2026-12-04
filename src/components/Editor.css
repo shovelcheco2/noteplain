@@ -1,0 +1,107 @@
+.editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.editor-column {
+  width: 100%;
+  max-width: var(--editor-width, max(70%, 420px));
+  display: flex;
+  flex-direction: column;
+  padding: 32px 32px 0;
+  animation: editor-fade 120ms ease;
+}
+
+@keyframes editor-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.editor-title,
+.editor-body {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  color: var(--fg);
+  caret-color: var(--fg);
+  user-select: text;
+}
+
+.editor-title {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  padding-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.editor-title:focus {
+  color: var(--fg);
+}
+
+.editor-title::placeholder,
+.editor-body::placeholder {
+  color: var(--fg-muted);
+  opacity: 0.5;
+}
+
+.editor-bodywrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.editor-body {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  font-size: var(--editor-font-size, 15px);
+  line-height: 1.7;
+  padding-bottom: 48px;
+  overflow-wrap: break-word;
+  position: relative;
+  z-index: 1;
+}
+
+.editor-body::selection {
+  background: var(--selection);
+}
+
+.editor-mirror {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  color: transparent;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+
+.editor-mirror mark {
+  background: var(--match);
+  color: transparent;
+  border-radius: 2px;
+}
+
+.editor-mirror mark[data-current] {
+  background: var(--match-current);
+}
+
+.editor-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.editor-body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 4px;
+}
+
+.editor-body::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-muted);
+}

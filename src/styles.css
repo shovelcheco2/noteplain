@@ -1,0 +1,59 @@
+:root {
+  --bg: #111113;
+  --fg: #d7d7d9;
+  --fg-muted: #6e6e73;
+  --hover: rgba(255, 255, 255, 0.06);
+  --scrollbar: rgba(255, 255, 255, 0.12);
+  --panel: #1a1a1d;
+  --border: rgba(255, 255, 255, 0.08);
+  --backdrop: rgba(0, 0, 0, 0.35);
+  --selection: rgba(255, 255, 255, 0.22);
+  --match: rgba(255, 255, 255, 0.14);
+  --match-current: rgba(255, 255, 255, 0.34);
+
+  --font-mono: "Cascadia Mono", "JetBrains Mono", "IBM Plex Mono", Consolas,
+    monospace;
+}
+
+:root[data-theme="light"] {
+  --bg: #fafafa;
+  --fg: #1d1d1f;
+  --fg-muted: #98989d;
+  --hover: rgba(0, 0, 0, 0.05);
+  --scrollbar: rgba(0, 0, 0, 0.15);
+  --panel: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --backdrop: rgba(0, 0, 0, 0.15);
+  --selection: rgba(0, 0, 0, 0.16);
+  --match: rgba(0, 0, 0, 0.1);
+  --match-current: rgba(0, 0, 0, 0.26);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+}

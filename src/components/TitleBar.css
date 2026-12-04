@@ -1,0 +1,55 @@
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding-left: 8px;
+  flex-shrink: 0;
+}
+
+.titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+
+.titlebar-list {
+  width: 34px;
+  height: 30px;
+  border-radius: 6px;
+}
+
+.titlebar-name {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+}
+
+.titlebar-actions {
+  display: flex;
+  height: 100%;
+}
+
+.titlebar-button {
+  width: 46px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.titlebar-button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.titlebar-close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
