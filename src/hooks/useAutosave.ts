@@ -16,7 +16,7 @@ export function useAutosave(
   notesDir: string | null,
 ) {
   const pathRef = useRef<string | null>(null);
-  const savingRef = useRef(false);
+  const inFlightRef = useRef<Promise<void> | null>(null);
   const dirtyRef = useRef(false);
 
   const latestRef = useRef({ title, body });
@@ -27,7 +27,8 @@ export function useAutosave(
   const savedRef = useRef({ title, body });
 
   const saveNow = useCallback(async () => {
-    if (savingRef.current || !dirtyRef.current) return;
+    while (inFlightRef.current) await inFlightRef.current;
+    if (!dirtyRef.current) return;
 
     const snapshot = { ...latestRef.current };
     if (!pathRef.current && snapshot.title === "" && snapshot.body === "") {
@@ -35,22 +36,26 @@ export function useAutosave(
       return;
     }
 
-    savingRef.current = true;
     dirtyRef.current = false;
+    const run = (async () => {
+      try {
+        pathRef.current = await saveNote(
+          pathRef.current,
+          snapshot.title,
+          snapshot.body,
+          dirRef.current,
+        );
+        savedRef.current = snapshot;
+      } catch (error) {
+        dirtyRef.current = true;
+        console.error("autosave falhou:", error);
+      }
+    })();
+    inFlightRef.current = run;
     try {
-      pathRef.current = await saveNote(
-        pathRef.current,
-        snapshot.title,
-        snapshot.body,
-        dirRef.current,
-      );
-      savedRef.current = snapshot;
-    } catch (error) {
-      dirtyRef.current = true;
-      console.error("autosave falhou:", error);
+      await run;
     } finally {
-      savingRef.current = false;
-      if (dirtyRef.current) void saveNow();
+      inFlightRef.current = null;
     }
   }, []);
 
@@ -93,11 +98,8 @@ export function useAutosave(
   useEffect(() => {
     const appWindow = getCurrentWindow();
     const unlistenPromise = appWindow.onCloseRequested(async (event) => {
-      if (!dirtyRef.current && !savingRef.current) return;
+      if (!dirtyRef.current && !inFlightRef.current) return;
       event.preventDefault();
-      while (savingRef.current) {
-        await new Promise((r) => setTimeout(r, 20));
-      }
       await saveNow();
       await appWindow.destroy();
     });

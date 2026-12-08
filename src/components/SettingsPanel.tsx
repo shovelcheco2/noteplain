@@ -29,6 +29,17 @@ function SettingsPanel({
   onClose,
 }: SettingsPanelProps) {
   const [defaultDir, setDefaultDir] = useState("");
+  const [sizeDraft, setSizeDraft] = useState(String(fontSize));
+
+  useEffect(() => {
+    setSizeDraft(String(fontSize));
+  }, [fontSize]);
+
+  function commitSize() {
+    const size = Number(sizeDraft);
+    if (sizeDraft.trim() !== "" && Number.isFinite(size)) onFontSize(size);
+    else setSizeDraft(String(fontSize));
+  }
 
   useEffect(() => {
     notesDirPath(null).then(setDefaultDir).catch(() => setDefaultDir(""));
@@ -80,8 +91,19 @@ function SettingsPanel({
             type="number"
             min={FONT_SIZE_MIN}
             max={FONT_SIZE_MAX}
-            value={fontSize}
-            onChange={(e) => onFontSize(Number(e.target.value))}
+            value={sizeDraft}
+            onChange={(e) => {
+              const value = e.target.value;
+              setSizeDraft(value);
+              const size = Number(value);
+              if (size >= FONT_SIZE_MIN && size <= FONT_SIZE_MAX) {
+                onFontSize(size);
+              }
+            }}
+            onBlur={commitSize}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commitSize();
+            }}
           />
         </div>
 

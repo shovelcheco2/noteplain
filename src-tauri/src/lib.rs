@@ -83,15 +83,25 @@ fn validate_txt_path(path: &Path) -> Result<(), String> {
     }
 }
 
+fn same_path(a: &Path, b: Option<&Path>) -> bool {
+    match b {
+        Some(b) if cfg!(windows) => {
+            a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase()
+        }
+        Some(b) => a == b,
+        None => false,
+    }
+}
+
 fn unique_path(dir: &Path, stem: &str, current: Option<&Path>) -> PathBuf {
     let first = dir.join(format!("{stem}.txt"));
-    if Some(first.as_path()) == current || !first.exists() {
+    if same_path(&first, current) || !first.exists() {
         return first;
     }
     let mut i = 2;
     loop {
         let candidate = dir.join(format!("{stem} ({i}).txt"));
-        if Some(candidate.as_path()) == current || !candidate.exists() {
+        if same_path(&candidate, current) || !candidate.exists() {
             return candidate;
         }
         i += 1;
