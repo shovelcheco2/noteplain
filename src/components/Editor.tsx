@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Alignment } from "../hooks/useAlignment";
 import FindBar from "./FindBar";
 import "./Editor.css";
@@ -25,6 +25,23 @@ const FIND_CLOSED: FindState = {
   index: 0,
 };
 
+type EditKind = "insert" | "delete" | "other";
+
+const HISTORY_LIMIT = 500;
+const GROUP_MS = 1000;
+
+function editKind(inputType: string | undefined): EditKind {
+  if (inputType === "insertText") return "insert";
+  if (inputType?.startsWith("delete") && inputType !== "deleteByCut") return "delete";
+  return "other";
+}
+
+interface Snapshot {
+  text: string;
+  start: number;
+  end: number;
+}
+
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -34,6 +51,64 @@ function Editor({ title, body, align, onTitleChange, onBodyChange }: EditorProps
   const titleRef = useRef<HTMLInputElement>(null);
   const mirrorRef = useRef<HTMLDivElement>(null);
   const [find, setFind] = useState<FindState>(FIND_CLOSED);
+  const undoRef = useRef<Snapshot[]>([]);
+  const redoRef = useRef<Snapshot[]>([]);
+  const selectionRef = useRef<[number, number]>([0, 0]);
+  const lastEditRef = useRef<{ time: number; kind: EditKind | null }>({
+    time: 0,
+    kind: null,
+  });
+  const pendingSelectionRef = useRef<[number, number] | null>(null);
+
+  useLayoutEffect(() => {
+    const selection = pendingSelectionRef.current;
+    const textarea = bodyRef.current;
+    if (selection === null || !textarea) return;
+    pendingSelectionRef.current = null;
+    textarea.focus();
+    textarea.setSelectionRange(selection[0], selection[1]);
+    selectionRef.current = selection;
+  }, [body]);
+
+  function rememberSelection() {
+    const textarea = bodyRef.current;
+    if (textarea) {
+      selectionRef.current = [textarea.selectionStart, textarea.selectionEnd];
+    }
+  }
+
+  function snapshot(): Snapshot {
+    const [start, end] = selectionRef.current;
+    return { text: body, start, end };
+  }
+
+  function commitBody(next: string, kind: EditKind) {
+    if (next === body) return;
+    const now = Date.now();
+    const last = lastEditRef.current;
+    const startsGroup =
+      kind === "other" || kind !== last.kind || now - last.time > GROUP_MS;
+    if (startsGroup) {
+      undoRef.current.push(snapshot());
+      if (undoRef.current.length > HISTORY_LIMIT) undoRef.current.shift();
+    }
+    lastEditRef.current = { time: now, kind };
+    redoRef.current = [];
+    onBodyChange(next);
+  }
+
+  function restore(from: Snapshot[], to: Snapshot[]) {
+    const target = from.pop();
+    if (target === undefined) return;
+    rememberSelection();
+    to.push(snapshot());
+    lastEditRef.current = { time: 0, kind: null };
+    pendingSelectionRef.current = [target.start, target.end];
+    onBodyChange(target.text);
+  }
+
+  const undo = () => restore(undoRef.current, redoRef.current);
+  const redo = () => restore(redoRef.current, undoRef.current);
 
   useEffect(() => {
     bodyRef.current?.focus();
@@ -124,15 +199,16 @@ function Editor({ title, body, align, onTitleChange, onBodyChange }: EditorProps
   function replaceCurrent(replacement: string) {
     if (matches.length === 0) return;
     const start = matches[current];
-    onBodyChange(
+    commitBody(
       body.slice(0, start) + replacement + body.slice(start + find.query.length),
+      "other",
     );
   }
 
   function replaceAll(replacement: string) {
     if (find.query === "" || matches.length === 0) return;
     const pattern = new RegExp(escapeRegExp(find.query), "gi");
-    onBodyChange(body.replace(pattern, () => replacement));
+    commitBody(body.replace(pattern, () => replacement), "other");
   }
 
   return (
@@ -185,13 +261,33 @@ function Editor({ title, body, align, onTitleChange, onBodyChange }: EditorProps
             className="editor-body"
             style={{ textAlign: align }}
             value={body}
-            onChange={(e) => onBodyChange(e.target.value)}
+            onChange={(e) =>
+              commitBody(
+                e.target.value,
+                editKind((e.nativeEvent as InputEvent).inputType),
+              )
+            }
             onScroll={(e) => {
               if (mirrorRef.current) {
                 mirrorRef.current.scrollTop = e.currentTarget.scrollTop;
               }
             }}
+            onSelect={rememberSelection}
             onKeyDown={(e) => {
+              rememberSelection();
+              if (e.ctrlKey && !e.altKey) {
+                const key = e.key.toLowerCase();
+                if (key === "z" && !e.shiftKey) {
+                  e.preventDefault();
+                  undo();
+                  return;
+                }
+                if ((key === "z" && e.shiftKey) || key === "y") {
+                  e.preventDefault();
+                  redo();
+                  return;
+                }
+              }
               if (e.key === "Escape" && find.open) {
                 e.preventDefault();
                 closeFind();
