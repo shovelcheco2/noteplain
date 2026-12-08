@@ -1,6 +1,6 @@
 [package]
 name = "noteplain"
-version = "0.1.0"
+version = "0.1.1"
 description = "Editor de texto puro, minimalista e rápido"
 authors = ["shovelcheco2"]
 license = "MIT"
