@@ -60,11 +60,18 @@
 
 .settings-select:hover,
 .settings-button:hover {
-  background: var(--hover);
+  background-color: var(--hover);
 }
 
 .settings-select {
   max-width: 180px;
+  appearance: none;
+  padding-right: 22px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--fg-muted) 50%),
+    linear-gradient(135deg, var(--fg-muted) 50%, transparent 50%);
+  background-position: right 11px center, right 7px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
 }
 
 .settings-select option {

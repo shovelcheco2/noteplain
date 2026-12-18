@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #111113;
   --fg: #d7d7d9;
   --fg-muted: #6e6e73;
@@ -16,6 +17,7 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme: light;
   --bg: #fafafa;
   --fg: #1d1d1f;
   --fg-muted: #98989d;
