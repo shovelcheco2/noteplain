@@ -159,6 +159,16 @@ fn read_note(path: String) -> Result<Note, String> {
 }
 
 #[tauri::command]
+fn delete_note(path: String) -> Result<(), String> {
+    let p = PathBuf::from(&path);
+    validate_txt_path(&p)?;
+    if !p.is_file() {
+        return Err("nota não encontrada".to_string());
+    }
+    trash::delete(&p).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn list_notes(
     app: tauri::AppHandle,
     query: Option<String>,
@@ -259,6 +269,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             save_note,
             read_note,
+            delete_note,
             list_notes,
             notes_dir_path,
             take_pending_file

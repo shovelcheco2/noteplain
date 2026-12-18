@@ -8,6 +8,7 @@ interface TitleBarProps {
   onToggleTheme: () => void;
   onToggleList: () => void;
   onOpenSettings: () => void;
+  onDelete: () => void;
 }
 
 const appWindow = getCurrentWindow();
@@ -17,6 +18,7 @@ function TitleBar({
   onToggleTheme,
   onToggleList,
   onOpenSettings,
+  onDelete,
 }: TitleBarProps) {
   const [maximized, setMaximized] = useState(false);
 
@@ -59,6 +61,20 @@ function TitleBar({
       </div>
 
       <div className="titlebar-actions">
+        <button
+          className="titlebar-button"
+          onClick={onDelete}
+          aria-label="Apagar nota"
+          title="Apagar nota"
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M1 2.5h10M4.5 2.5V1h3v1.5M2.5 2.5l.6 9h5.8l.6-9M5 5v4.5M7 5v4.5"
+              fill="none"
+              stroke="currentColor"
+            />
+          </svg>
+        </button>
         <button
           className="titlebar-button"
           onClick={onOpenSettings}

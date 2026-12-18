@@ -26,6 +26,10 @@ export interface NoteMeta {
   modifiedMs: number;
 }
 
+export function deleteNote(path: string): Promise<void> {
+  return invoke("delete_note", { path });
+}
+
 export function listNotes(
   query?: string,
   dir?: string | null,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { saveNote } from "../services/notes";
+import { deleteNote, saveNote } from "../services/notes";
 
 const DEBOUNCE_MS = 500;
 
@@ -71,6 +71,23 @@ export function useAutosave(
     dirtyRef.current = false;
   }, []);
 
+  const deleteCurrent = useCallback(async () => {
+    while (inFlightRef.current) await inFlightRef.current;
+    const path = pathRef.current;
+    const saved = savedRef.current;
+    const wasDirty = dirtyRef.current;
+    resetNote();
+    if (!path) return;
+    try {
+      await deleteNote(path);
+    } catch (error) {
+      pathRef.current = path;
+      savedRef.current = saved;
+      dirtyRef.current = wasDirty;
+      throw error;
+    }
+  }, [resetNote]);
+
   useEffect(() => {
     if (
       title === savedRef.current.title &&
@@ -108,5 +125,5 @@ export function useAutosave(
     };
   }, [saveNow]);
 
-  return { saveNow, setLoaded, resetNote };
+  return { saveNow, setLoaded, resetNote, deleteCurrent };
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { open } from "@tauri-apps/plugin-dialog";
+import { ask, message, open } from "@tauri-apps/plugin-dialog";
 import TitleBar from "./components/TitleBar";
 import Editor from "./components/Editor";
 import StatusBar from "./components/StatusBar";
@@ -25,7 +25,7 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
 
-  const { saveNow, setLoaded, resetNote } = useAutosave(
+  const { saveNow, setLoaded, resetNote, deleteCurrent } = useAutosave(
     title,
     body,
     settings.notesDir,
@@ -52,6 +52,32 @@ function App() {
     setListOpen(false);
     setEditorKey((k) => k + 1);
   }, [saveNow, resetNote]);
+
+  const deleteNote = useCallback(async () => {
+    if (title === "" && body === "") return;
+    const confirmed = await ask(
+      `Apagar a nota “${title.trim() || "Sem título"}”? Ela vai para a lixeira.`,
+      {
+        title: "Apagar nota",
+        kind: "warning",
+        okLabel: "Apagar",
+        cancelLabel: "Cancelar",
+      },
+    );
+    if (!confirmed) return;
+    try {
+      await deleteCurrent();
+    } catch (error) {
+      await message(`Não foi possível apagar a nota: ${error}`, {
+        title: "Apagar nota",
+        kind: "error",
+      });
+      return;
+    }
+    setTitle("");
+    setBody("");
+    setEditorKey((k) => k + 1);
+  }, [title, body, deleteCurrent]);
 
   useEffect(() => {
     const openFile = (path: string) =>
@@ -131,6 +157,7 @@ function App() {
         onToggleTheme={toggleTheme}
         onToggleList={() => setListOpen((v) => !v)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onDelete={() => void deleteNote()}
       />
       <Editor
         key={editorKey}
