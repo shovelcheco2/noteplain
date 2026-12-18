@@ -1,7 +1,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 const WINDOWS_RESERVED_NAMES: &[&str] = &[
     "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
@@ -215,6 +216,22 @@ fn list_notes(
     Ok(notes)
 }
 
+struct PendingFile(Mutex<Option<String>>);
+
+fn file_from_args(args: &[String], cwd: &Path) -> Option<String> {
+    let arg = args.iter().skip(1).find(|a| !a.starts_with('-'))?;
+    let path = fs::canonicalize(cwd.join(arg)).ok()?;
+    if !path.is_file() || !is_txt(&path) {
+        return None;
+    }
+    Some(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+fn take_pending_file(state: tauri::State<PendingFile>) -> Option<String> {
+    state.0.lock().ok()?.take()
+}
+
 #[tauri::command]
 fn notes_dir_path(app: tauri::AppHandle, dir: Option<String>) -> Result<String, String> {
     Ok(resolve_dir(&app, dir)?.to_string_lossy().into_owned())
@@ -222,13 +239,29 @@ fn notes_dir_path(app: tauri::AppHandle, dir: Option<String>) -> Result<String, 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let args: Vec<String> = std::env::args().collect();
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let pending = file_from_args(&args, &cwd);
+
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+            if let Some(path) = file_from_args(&argv, Path::new(&cwd)) {
+                let _ = app.emit("open-file", path);
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
+        .manage(PendingFile(Mutex::new(pending)))
         .invoke_handler(tauri::generate_handler![
             save_note,
             read_note,
             list_notes,
-            notes_dir_path
+            notes_dir_path,
+            take_pending_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

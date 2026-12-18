@@ -79,6 +79,10 @@ O nome do arquivo acompanha o título; se já existir um igual, ganha um número
 Os nomes seguem as regras do Windows nos dois sistemas, então a mesma pasta
 funciona em ambos.
 
+Um arquivo `.txt` também abre direto pelo terminal ou por outros apps:
+`noteplain caminho/da/nota.txt`. Se o NotePlain já estiver aberto, a nota abre
+na mesma janela.
+
 ## Atalhos
 
 | Atalho               | Ação                     |

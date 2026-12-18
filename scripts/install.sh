@@ -43,7 +43,7 @@ elif [[ -n "$appimage" ]]; then
 Type=Application
 Name=NotePlain
 Comment=Editor de texto puro
-Exec=$bin/noteplain
+Exec=$bin/noteplain %f
 Icon=noteplain
 Categories=Utility;TextEditor;
 Terminal=false

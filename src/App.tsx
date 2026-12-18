@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
 import TitleBar from "./components/TitleBar";
@@ -11,7 +12,7 @@ import { useZoom } from "./hooks/useZoom";
 import { useAlignment } from "./hooks/useAlignment";
 import { useAutosave } from "./hooks/useAutosave";
 import { useSettings } from "./hooks/useSettings";
-import { notesDirPath, readNote } from "./services/notes";
+import { notesDirPath, readNote, takePendingFile } from "./services/notes";
 
 function App() {
   const { theme, toggleTheme } = useTheme();
@@ -51,6 +52,22 @@ function App() {
     setListOpen(false);
     setEditorKey((k) => k + 1);
   }, [saveNow, resetNote]);
+
+  useEffect(() => {
+    const openFile = (path: string) =>
+      loadNote(path).catch((error) =>
+        console.error("falha ao abrir arquivo:", error),
+      );
+    takePendingFile().then((path) => {
+      if (path) openFile(path);
+    });
+    const unlisten = listen<string>("open-file", (event) =>
+      openFile(event.payload),
+    );
+    return () => {
+      unlisten.then((stop) => stop());
+    };
+  }, [loadNote]);
 
   useEffect(() => {
     const appWindow = getCurrentWindow();

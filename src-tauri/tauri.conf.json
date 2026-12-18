@@ -35,6 +35,10 @@
       "nsis"
     ],
     "category": "Utility",
+    "linux": {
+      "deb": { "desktopTemplate": "noteplain.desktop" },
+      "rpm": { "desktopTemplate": "noteplain.desktop" }
+    },
     "shortDescription": "Editor de texto puro",
     "longDescription": "Editor de texto puro, minimalista e rápido. Salva notas como arquivos .txt.",
     "icon": [

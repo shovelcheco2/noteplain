@@ -33,6 +33,10 @@ export function listNotes(
   return invoke("list_notes", { query: query || null, dir: dir ?? null });
 }
 
+export function takePendingFile(): Promise<string | null> {
+  return invoke("take_pending_file");
+}
+
 export function notesDirPath(dir?: string | null): Promise<string> {
   return invoke("notes_dir_path", { dir: dir ?? null });
 }
