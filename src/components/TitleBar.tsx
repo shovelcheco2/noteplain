@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Theme } from "../hooks/useTheme";
+import type { ButtonLayout } from "../services/buttonLayout";
+import WindowControls from "./WindowControls";
 import "./TitleBar.css";
 
 interface TitleBarProps {
@@ -9,9 +9,8 @@ interface TitleBarProps {
   onToggleList: () => void;
   onOpenSettings: () => void;
   onDelete: () => void;
+  buttonLayout: ButtonLayout;
 }
-
-const appWindow = getCurrentWindow();
 
 function TitleBar({
   theme,
@@ -19,32 +18,14 @@ function TitleBar({
   onToggleList,
   onOpenSettings,
   onDelete,
+  buttonLayout,
 }: TitleBarProps) {
-  const [maximized, setMaximized] = useState(false);
-
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    let frame = 0;
-
-    appWindow.isMaximized().then(setMaximized);
-    appWindow
-      .onResized(() => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-          appWindow.isMaximized().then(setMaximized);
-        });
-      })
-      .then((fn) => (unlisten = fn));
-
-    return () => {
-      cancelAnimationFrame(frame);
-      unlisten?.();
-    };
-  }, []);
+  const controls = <WindowControls {...buttonLayout} />;
 
   return (
     <header className="titlebar" data-tauri-drag-region>
       <div className="titlebar-left" data-tauri-drag-region>
+        {buttonLayout.side === "left" && controls}
         <button
           className="titlebar-button titlebar-list"
           onClick={onToggleList}
@@ -106,52 +87,7 @@ function TitleBar({
           )}
         </button>
 
-        <button
-          className="titlebar-button"
-          onClick={() => appWindow.minimize()}
-          aria-label="Minimizar"
-        >
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M0 5h10" stroke="currentColor" />
-          </svg>
-        </button>
-
-        <button
-          className="titlebar-button"
-          onClick={() => appWindow.toggleMaximize()}
-          aria-label={maximized ? "Restaurar" : "Maximizar"}
-        >
-          {maximized ? (
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <path
-                d="M2.5 2.5V.5h7v7h-2M.5 2.5h7v7h-7z"
-                fill="none"
-                stroke="currentColor"
-              />
-            </svg>
-          ) : (
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <rect
-                x="0.5"
-                y="0.5"
-                width="9"
-                height="9"
-                fill="none"
-                stroke="currentColor"
-              />
-            </svg>
-          )}
-        </button>
-
-        <button
-          className="titlebar-button titlebar-close"
-          onClick={() => appWindow.close()}
-          aria-label="Fechar"
-        >
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M0 0l10 10M10 0L0 10" stroke="currentColor" />
-          </svg>
-        </button>
+        {buttonLayout.side === "right" && controls}
       </div>
     </header>
   );

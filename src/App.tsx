@@ -12,9 +12,10 @@ import { useZoom } from "./hooks/useZoom";
 import { useAlignment } from "./hooks/useAlignment";
 import { useAutosave } from "./hooks/useAutosave";
 import { useSettings } from "./hooks/useSettings";
+import type { ButtonLayout } from "./services/buttonLayout";
 import { notesDirPath, readNote, takePendingFile } from "./services/notes";
 
-function App() {
+function App({ buttonLayout }: { buttonLayout: ButtonLayout }) {
   const { theme, toggleTheme } = useTheme();
   const { fontSize, setFontSize } = useZoom();
   const { align, setAlign } = useAlignment();
@@ -158,6 +159,7 @@ function App() {
         onToggleList={() => setListOpen((v) => !v)}
         onOpenSettings={() => setSettingsOpen(true)}
         onDelete={() => void deleteNote()}
+        buttonLayout={buttonLayout}
       />
       <Editor
         key={editorKey}

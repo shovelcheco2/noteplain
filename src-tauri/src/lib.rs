@@ -247,6 +247,37 @@ fn notes_dir_path(app: tauri::AppHandle, dir: Option<String>) -> Result<String, 
     Ok(resolve_dir(&app, dir)?.to_string_lossy().into_owned())
 }
 
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WindowPreferences {
+    button_layout: String,
+    text_scale: f64,
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn window_preferences() -> Option<WindowPreferences> {
+    use gio::prelude::SettingsExt;
+
+    // Settings::new encerra o programa quando o esquema não está instalado.
+    let settings = |schema: &str| {
+        gio::SettingsSchemaSource::default()?.lookup(schema, true)?;
+        Some(gio::Settings::new(schema))
+    };
+    Some(WindowPreferences {
+        button_layout: settings("org.gnome.desktop.wm.preferences")?
+            .string("button-layout")
+            .into(),
+        text_scale: settings("org.gnome.desktop.interface")?.double("text-scaling-factor"),
+    })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn window_preferences() -> Option<WindowPreferences> {
+    None
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let args: Vec<String> = std::env::args().collect();
@@ -272,7 +303,8 @@ pub fn run() {
             delete_note,
             list_notes,
             notes_dir_path,
-            take_pending_file
+            take_pending_file,
+            window_preferences
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

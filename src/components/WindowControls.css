@@ -1,0 +1,80 @@
+.window-controls {
+  display: flex;
+  height: 100%;
+}
+
+.window-controls path {
+  fill: none;
+  stroke: currentColor;
+}
+
+.titlebar:has(.window-controls-mac) {
+  padding-left: 0;
+}
+
+.window-controls-mac {
+  display: flex;
+  margin: 0 2px 0 10px;
+}
+
+.mac-button {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  border: none;
+  outline: none;
+  background: transparent;
+  cursor: default;
+}
+
+.mac-button svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+  padding: 1px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.mac-close svg {
+  background: #ff5f57;
+}
+
+.mac-minimize svg {
+  background: #febc2e;
+}
+
+.mac-maximize svg {
+  background: #28c840;
+}
+
+.window-controls-mac[data-inactive]:not(:hover) svg {
+  background: rgba(128, 128, 128, 0.4);
+}
+
+.mac-button path {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.65);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  visibility: hidden;
+}
+
+.mac-maximize path {
+  fill: rgba(0, 0, 0, 0.65);
+  stroke: none;
+}
+
+.window-controls-mac:hover path,
+.mac-button:focus-visible path {
+  visibility: visible;
+}
+
+.mac-button:focus-visible svg {
+  outline: 2px solid var(--fg-muted);
+  outline-offset: 1px;
+}
+
+.mac-button:active svg {
+  filter: brightness(0.8);
+}
